@@ -1,0 +1,45 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build signed release APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk Basira.apk
+
+      # Direct download: the Releases page of the repository, file Basira.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Basira build ${{ github.run_number }}
+          body: "تطبيق بصيرة. حمّل الملف Basira.apk وثبّته على الهاتف."
+          files: Basira.apk
+
+      # Backup copy (needs a GitHub login to download)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Basira-APK
+          path: Basira.apk
