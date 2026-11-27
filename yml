@@ -1,0 +1,74 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Finds the project: either a ZIP uploaded to the repository root
+      # (it is unpacked automatically), or a normal project folder.
+      - name: Locate project
+        run: |
+          set -e
+          ZIP=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
+          if [ -n "$ZIP" ]; then
+            echo "Using ZIP: $ZIP"
+            mkdir -p "$RUNNER_TEMP/project"
+            unzip -q -o "$ZIP" -d "$RUNNER_TEMP/project"
+            SETTINGS=$(find "$RUNNER_TEMP/project" -name settings.gradle.kts | head -n 1)
+            if [ -z "$SETTINGS" ]; then
+              echo "::error::The ZIP does not contain settings.gradle.kts. Upload the Basira project ZIP."
+              exit 1
+            fi
+            ROOT=$(dirname "$SETTINGS")
+          elif [ -f settings.gradle.kts ] && [ -f app/build.gradle.kts ]; then
+            ROOT="$GITHUB_WORKSPACE"
+          else
+            echo "::error::No project found. Upload the project ZIP file to the repository root."
+            exit 1
+          fi
+          if [ ! -f "$ROOT/app/build.gradle.kts" ] || [ ! -f "$ROOT/app/basira.jks" ]; then
+            echo "::error::Project is incomplete (app/build.gradle.kts or app/basira.jks missing)."
+            exit 1
+          fi
+          echo "Project root: $ROOT"
+          echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+
+      - name: Build signed release APK
+        run: cd "$PROJECT_ROOT" && gradle assembleRelease --no-daemon
+
+      - name: Name the APK
+        run: cp "$PROJECT_ROOT/app/build/outputs/apk/release/app-release.apk" Basira.apk
+
+      # Direct download: the Releases page of the repository, file Basira.apk
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Basira build ${{ github.run_number }}
+          body: "Basira app. Download the file Basira.apk and install it on the phone."
+          files: Basira.apk
+
+      # Backup copy (needs a GitHub login to download)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Basira-APK
+          path: Basira.apk
