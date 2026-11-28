@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>آرك مكعّبات — نموذج أولي</title>
+<style>
+:root{--bg:#dfe9d8;--fg:#1d1a14;--card:#ffffffe6;--acc:#3b7d2a;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c120c;--fg:#eef2e8;--card:#1b231be6;--acc:#7fcf5a;--on:#0b1a07}}
+:root[data-theme="dark"]{--bg:#0c120c;--fg:#eef2e8;--card:#1b231be6;--acc:#7fcf5a;--on:#0b1a07}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:0;right:0;text-align:center;font-weight:700;text-shadow:0 1px 3px #000;color:#fff;pointer-events:none}
+#ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0007;padding:16px}
+.card{max-width:420px;background:var(--card);color:var(--fg);border-radius:14px;padding:22px;text-align:center;backdrop-filter:blur(6px)}
+.card h1{margin:0 0 8px;font-size:26px}.card p{margin:8px 0;line-height:1.7}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:10px 26px;background:var(--acc);color:var(--on);cursor:pointer;margin-top:8px}
+#msg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 40px);left:0;right:0;text-align:center;color:#ffd77a;font-weight:700;text-shadow:0 1px 3px #000;pointer-events:none}
+#bars{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;transform:translateX(-50%);display:flex;gap:8px;direction:ltr;pointer-events:none}
+#bars div{width:90px;height:10px;background:#0008;border-radius:5px;overflow:hidden}
+#bars i{display:block;height:100%;width:100%}
+#bars div:nth-child(1) i{background:#e04545}#bars div:nth-child(2) i{background:#e8943a}#bars div:nth-child(3) i{background:#3a9de8}#bars div:nth-child(4) i{background:#e8d83a}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"></div><div id="msg"></div><div id="bars"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div>
+<div id="ov"><div class="card"><h1>آرك مكعّبات</h1>
+<p>نموذج أولي: عالم من المكعّبات بطبقة سطح واحدة بلا تكسير، بيئات متنوعة، ديناصورات تتجوّل، ودورة نهار وليل بأصوات حيّة.</p>
+<p>W A S D للحركة · Shift للركض · مسافة للقفز · الفأرة للنظر · E للشرب من الماء · F أو النقر للهجوم · R ركوب · C رمح · M كتم</p><p>اضرب ديناصورًا حتى يفقد وعيه ثم اضغط E مرارًا لترويضه، وأعطه الأوامر بالركوب. اجمع الموارد من الأشجار بـ E.</p><p>الأشرطة: الصحة (أحمر) · الجوع (برتقالي) · العطش (أزرق) · الطاقة (أصفر). احذر الرابتور!</p>
+<button id="go">ابدأ اللعب</button></div></div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

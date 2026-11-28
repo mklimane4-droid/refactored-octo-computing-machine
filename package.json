@@ -1,0 +1,36 @@
+{
+  "name": "ark-cubes",
+  "version": "1.1.0",
+  "description": "ARK Cubes",
+  "main": "main.js",
+  "author": "ARK Cubes",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --publish never"
+  },
+  "devDependencies": {
+    "electron": "33.3.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.arkcubes.game",
+    "productName": "ARK Cubes",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "game.js",
+      "three.min.js",
+      "main.js"
+    ],
+    "win": {
+      "target": "portable",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "ARK-Cubes.exe"
+    }
+  }
+}
